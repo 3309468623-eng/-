@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FENG QILING - Portfolio</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700;900&family=Playfair+Display:ital,wght@1,600&display=swap');
+
+        :root {
+            --red: #E83828;
+            --bg-cream: #F6F5F0;
+            --text-black: #111111;
+            --text-grey: #666666;
+            --bg-dark: #0a0a0a;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; }
+        
+        body { 
+            font-family: 'Inter', 'PingFang SC', sans-serif; 
+            background-color: var(--bg-cream); 
+            color: var(--text-black); 
+            overflow-x: hidden; 
+        }
+
+        /* 自定义鼠标 */
+        #cursor {
+            position: fixed;
+            width: 20px; height: 20px;
+            background: var(--text-black);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 9999;
+            transition: width 0.2s, height 0.2s, background 0.2s;
+            mix-blend-mode: difference;
+        }
+
+        /* 顶部导航 */
+        header { position: fixed; top: 0; width: 100%; padding: 30px 50px; display: flex; justify-content: space-between; align-items: center; z-index: 1000; mix-blend-mode: difference; color: white; }
+        .logo { font-size: 24px; font-weight: 900; letter-spacing: -1px; display: flex; align-items: baseline; }
+        .logo span { font-size: 16px; font-weight: 500; letter-spacing: 2px; margin-left: 10px; opacity: 0.8; }
+        nav a { color: inherit; text-decoration: none; margin-left: 40px; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; position: relative; }
+        nav a::after { content: ''; position: absolute; bottom: -5px; left: 0; width: 0; height: 2px; background: currentColor; transition: width 0.3s; }
+        nav a:hover::after { width: 100%; }
+
+        /* 首屏 */
+        .hero { 
+            min-height: 100vh; 
+            background-color: var(--red); 
+            position: relative; 
+            display: flex; 
+            align-items: center; 
+            padding: 0 10%; 
+            overflow: hidden;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            max-width: 45%;
+        }
+
+        .hero h1 { 
+            font-size: clamp(50px, 7vw, 110px); 
+            line-height: 0.9; 
+            font-weight: 900; 
+            text-transform: uppercase; 
+            letter-spacing: -3px;
+        }
+        .hero h1 span { 
+            font-family: 'Playfair Display', serif; 
+            font-style: italic; 
+            font-weight: 600; 
+            text-transform: lowercase;
+        }
+        .hero p { 
+            margin-top: 30px; 
+            font-size: 18px; 
+            font-weight: 700; 
+            letter-spacing: 2px;
+        }
+
+        /* 核心：3D 卡牌轮播容器 */
+        .card-carousel {
+            position: absolute;
+            right: 15%;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 280px;
+            height: 400px;
+            perspective: 1200px;
+            z-index: 5;
+        }
+
+        .carousel-card {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+            transition: all 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+            background: white;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .carousel-card img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+        }
+
+        /* ========================================= */
+        /* 🚀 全屏主视觉：轮播展示区 (GIF + 基础网页) */
+        /* ========================================= */
+        .interactive-showcase {
+            min-height: 100vh;
+            background-color: var(--bg-dark);
+            display: flex;
+            flex-direction: column; 
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            padding: 120px 0 80px 0;
+        }
+
+        .interactive-showcase::before {
+            content: '';
+            position: absolute;
+            width: 80vw; height: 80vw;
+            background: radial-gradient(circle, rgba(232,56,40,0.15) 0%, rgba(10,10,10,0) 70%);
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+
+        .showcase-title {
+            color: white;
+            text-align: center;
+            margin-bottom: 40px;
+            z-index: 2;
+        }
+        .showcase-title h3 {
+            font-size: 14px;
+            letter-spacing: 4px;
+            color: var(--red);
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            font-weight: 900;
+        }
+        .showcase-title h2 {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        /* 轮播容器 */
+        .showcase-carousel {
+            position: relative;
+            width: 88%;
+            max-width: 1400px;
+            z-index: 2;
+        }
+
+        .sc-track {
+            position: relative;
+            width: 100%;
+        }
+
+        .sc-item {
+            display: none;
+            width: 100%;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8), 0 0 40px rgba(232,56,40,0.2);
+            transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.5s ease;
+            text-decoration: none;
+            position: relative;
+        }
+        .sc-item.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .sc-item:hover {
+            transform: scale(1.02) translateY(-5px);
+            box-shadow: 0 30px 80px rgba(0,0,0,0.9), 0 0 60px rgba(232,56,40,0.5);
+        }
+
+        .sc-item img {
+            width: 100%;
+            height: auto;
+            border-radius: 16px;
+            display: block;
+        }
+
+        .click-hint {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(232, 56, 40, 0.9);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 16px;
+            letter-spacing: 1px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            pointer-events: none;
+            opacity: 0.8;
+            transition: opacity 0.3s, transform 0.3s;
+        }
+        .sc-item:hover .click-hint {
+            opacity: 1;
+            transform: translateX(-50%) translateY(-5px);
+        }
+
+        .sc-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: none;
+            width: 54px; height: 54px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 20;
+            backdrop-filter: blur(5px);
+            transition: background 0.3s, transform 0.3s;
+        }
+        .sc-btn:hover {
+            background: var(--red);
+            transform: translateY(-50%) scale(1.1);
+        }
+        .sc-btn.prev { left: -80px; }
+        .sc-btn.next { right: -80px; }
+
+        .sc-dots {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 30px;
+            z-index: 20;
+        }
+        .sc-dot {
+            width: 12px; height: 12px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.3s;
+        }
+        .sc-dot.active {
+            background: var(--red);
+            transform: scale(1.3);
+        }
+
+        /* ========================================= */
+
+        /* 作品展示区 */
+        .works-section { padding: 150px 0; }
+        .section-header {
+            padding: 0 10%;
+            margin-bottom: 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+        .section-header h2 { font-size: 48px; font-weight: 900; letter-spacing: -2px; }
+        .section-header p { font-size: 16px; color: var(--text-grey); max-width: 400px; }
+
+        /* 滑动容器 */
+        .gallery-container {
+            display: flex;
+            overflow-x: auto;
+            gap: 40px;
+            padding: 40px 10%;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: none;
+        }
+        .gallery-container::-webkit-scrollbar { display: none; }
+
+        /* 单个作品卡片 */
+        .work-item {
+            flex: 0 0 auto;
+            width: 600px;
+            scroll-snap-align: center;
+            position: relative;
+            transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .work-item:hover { transform: scale(1.02); }
+        .work-item img {
+            width: 100%;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            display: block;
+        }
+        .work-info {
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        .work-info h3 { font-size: 24px; font-weight: 700; }
+        .work-info p { color: var(--text-grey); font-size: 14px; margin-top: 5px; }
+        .tag { font-size: 12px; font-weight: 700; padding: 4px 12px; border: 1px solid #ddd; border-radius: 20px; white-space: nowrap; }
+
+        /* 弹窗 */
+        #lightbox {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 10000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        #lightbox.active { display: flex; opacity: 1; }
+        #lightbox img {
+            max-width: 90%;
+            max-height: 90vh;
+            object-fit: contain;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            transform: scale(0.95);
+            transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        #lightbox.active img { transform: scale(1); }
+        
+        .close-btn {
+            position: absolute;
+            top: 40px; right: 50px;
+            color: white; font-size: 40px;
+            cursor: pointer;
+            font-weight: 300;
+        }
+
+        footer { padding: 50px 10%; border-top: 1px solid #ddd; display: flex; justify-content: space-between; color: var(--text-grey); font-size: 14px; }
+        
+        /* 响应式 */
+        @media (max-width: 1024px) {
+            .hero-content { max-width: 55%; }
+            .card-carousel { right: 5%; transform: translateY(-50%) scale(0.8); }
+            .sc-btn.prev { left: -20px; }
+            .sc-btn.next { right: -20px; }
+        }
+        @media (max-width: 768px) {
+            .hero { flex-direction: column; justify-content: center; padding-top: 100px; }
+            .hero-content { max-width: 100%; text-align: center; margin-bottom: 50px; }
+            .hero h1 { font-size: 50px; }
+            .card-carousel { position: relative; right: auto; top: auto; transform: none; margin: 0 auto; }
+            .work-item { width: 85vw; }
+            .section-header { flex-direction: column; align-items: flex-start; gap: 20px; }
+            header { padding: 20px; } nav a { display: none; }
+            .interactive-showcase { padding: 100px 0; }
+            .showcase-carousel { width: 95%; }
+            .showcase-title h2 { font-size: 24px; }
+            .sc-btn { width: 40px; height: 40px; font-size: 18px; }
+            .sc-btn.prev { left: 10px; background: rgba(0,0,0,0.5); }
+            .sc-btn.next { right: 10px; background: rgba(0,0,0,0.5); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="cursor"></div>
+
+    <!-- 修改点 1：左上角 Logo 增加中文名 -->
+    <header>
+        <div class="logo">FENG QILING <span>| 冯绮翎</span></div>
+        <nav>
+            <a href="#business">商业调研</a>
+            <a href="#dataviz">数据可视化</a>
+        </nav>
+    </header>
+
+    <!-- 首屏 -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>HERE IS<br><span>Feng's</span><br>PORTFOLIO.</h1>
+            <p>数据洞察 × 交互设计 × 商业逻辑</p>
+        </div>
+        
+        <div class="card-carousel" id="carousel"></div>
+    </section>
+
+    <!-- 全屏主视觉：双作品轮播展示 -->
+    <section class="interactive-showcase">
+        <div class="showcase-title">
+            <h3>Data Mining & Interactive Web Design</h3>
+            <h2>数据挖掘与交互式网页设计作品</h2>
+        </div>
+
+        <div class="showcase-carousel">
+            <button class="sc-btn prev" onclick="changeShowcase(-1)">❮</button>
+            <button class="sc-btn next" onclick="changeShowcase(1)">❯</button>
+
+            <div class="sc-track">
+                <a href="图集.html" target="_blank" class="sc-item active">
+                    <img src="imgs/interactive_cover.gif" alt="交互式数据网页演示">
+                    <div class="click-hint">👉 点击体验交互式数据网页</div>
+                </a>
+                <a href="11.30test.html" target="_blank" class="sc-item">
+                    <img src="imgs/web_basic1.jpg" alt="基础网页开发" onerror="this.src='imgs/web_basic.jpg'">
+                    <div class="click-hint">👉 点击体验手搓 HTML 网页</div>
+                </a>
+            </div>
+
+            <div class="sc-dots" id="sc-dots">
+                <span class="sc-dot active" onclick="goToShowcase(0)"></span>
+                <span class="sc-dot" onclick="goToShowcase(1)"></span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 模块一：商业调研 -->
+    <section class="works-section" id="business">
+        <div class="section-header">
+            <h2>01 / 商业调研与逻辑推演</h2>
+            <p>创新创业大赛核心内容。梳理全球与中国市场数据，拆解行业瓶颈，构建产业全景图。</p>
+        </div>
+        
+        <div class="gallery-container">
+            <div class="work-item" onclick="openLightbox('imgs/ppt2.png')">
+                <img src="imgs/ppt2.png" alt="市场规模测算">
+                <div class="work-info">
+                    <div><h3>市场规模测算</h3><p>预测未来增长率</p></div>
+                    <span class="tag">商业分析</span>
+                </div>
+            </div>
+            <div class="work-item" onclick="openLightbox('imgs/ppt1.png')">
+                <img src="imgs/ppt1.png" alt="市场痛点分析">
+                <div class="work-info">
+                    <div><h3>市场痛点分析</h3><p>寻找破局机会</p></div>
+                    <span class="tag">行业研究</span>
+                </div>
+            </div>
+            <div class="work-item" onclick="openLightbox('imgs/ppt3.png')">
+                <img src="imgs/ppt3.png" alt="产业链分析">
+                <div class="work-info">
+                    <div><h3>上下游产业链分析</h3><p>核心零部件与需求</p></div>
+                    <span class="tag">产业分析</span>
+                </div>
+            </div>
+            <div class="work-item" onclick="openLightbox('imgs/ppt4.png')">
+                <img src="imgs/ppt4.png" alt="目标客户分析">
+                <div class="work-info">
+                    <div><h3>目标客户分析</h3><p>采购主体与决策逻辑</p></div>
+                    <span class="tag">用户洞察</span>
+                </div>
+            </div>
+            <div class="work-item" onclick="openLightbox('imgs/ppt5.png')">
+                <img src="imgs/ppt5.png" alt="市场痛点">
+                <div class="work-info">
+                    <div><h3>市场痛点与机会</h3><p>五大共性瓶颈</p></div>
+                    <span class="tag">战略规划</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 模块二：数据可视化新闻作品 -->
+    <section class="works-section" id="dataviz">
+        <div class="section-header">
+            <h2>02 / 数据可视化新闻作品</h2>
+            <p>将枯燥的数据包裹在生动的故事中，融合漫画叙事、信息图表与品牌创意视觉，展现全链路的表达能力。</p>
+        </div>
+        
+        <div class="gallery-container">
+            <!-- 1. 数据长图系列 -->
+            <div class="work-item" onclick="openLightbox('imgs/dataviz2.jpg')">
+                <img src="imgs/dataviz2.jpg" alt="被倍速的青春">
+                <div class="work-info">
+                    <div><h3>被倍速的青春</h3><p>大学生倍速观看短视频行为分析</p></div>
+                    <span class="tag">数据长图</span>
+                </div>
+            </div>
+            <div class="work-item" onclick="openLightbox('imgs/dataviz3.jpg')">
+                <img src="imgs/dataviz3.jpg" alt="财经萌探长">
+                <div class="work-info">
+                    <div><h3>财经萌探长</h3><p>泛财经科普博主账号规划</p></div>
+                    <span class="tag">数据长图</span>
+                </div>
+            </div>
+            <div class="work-item" onclick="openLightbox('imgs/dataviz4.jpg')">
+                <img src="imgs/dataviz4.jpg" alt="月初富豪，月末吃土">
+                <div class="work-info">
+                    <div><h3>月初富豪，月末吃土</h3><p>大学生生活费消费习惯调研</p></div>
+                    <span class="tag">数据长图</span>
+                </div>
+            </div>
+            <div class="work-item" onclick="openLightbox('imgs/dataviz5.jpg')">
+                <img src="imgs/dataviz5.jpg" alt="西西弗书店的平衡之道">
+                <div class="work-info">
+                    <div><h3>西西弗书店的平衡之道</h3><p>网红化浪潮下的实体书店商业模式</p></div>
+                    <span class="tag">数据长图</span>
+                </div>
+            </div>
+
+            <!-- 2. 跨文化长图系列 -->
+            <div class="work-item" onclick="openLightbox('imgs/series1.png')">
+                <img src="imgs/series1.png" alt="第一话">
+                <div class="work-info">
+                    <div><h3>等等，她到底什么意思？</h3><p>跨文化科普系列数据长图</p></div>
+                    <span class="tag">第一话</span>
+                </div>
+            </div>
+            <div class="work-item" onclick="openLightbox('imgs/series2.png')">
+                <img src="imgs/series2.png" alt="第二话">
+                <div class="work-info">
+                    <div><h3>小夏，这个我不懂……</h3><p>跨文化科普系列数据长图</p></div>
+                    <span class="tag">第二话</span>
+                </div>
+            </div>
+            <div class="work-item" onclick="openLightbox('imgs/series3.png')">
+                <img src="imgs/series3.png" alt="第三话">
+                <div class="work-info">
+                    <div><h3>Dear Mum and Dad</h3><p>跨文化科普系列数据长图</p></div>
+                    <span class="tag">第三话</span>
+                </div>
+            </div>
+
+            <!-- 3. 创意视觉设计 -->
+            <div class="work-item" onclick="openLightbox('imgs/design1.png')">
+                <img src="imgs/design1.png" alt="嘻哈粤剧">
+                <div class="work-info">
+                    <div><h3>《嘻哈也粤剧》</h3><p>国潮与赛博朋克的碰撞</p></div>
+                    <span class="tag">视觉设计</span>
+                </div>
+            </div>
+            <div class="work-item" onclick="openLightbox('imgs/design2.jpg')">
+                <img src="imgs/design2.jpg" alt="纳爱斯春节">
+                <div class="work-info">
+                    <div><h3>纳爱斯 · 春节海报</h3><p>岁岁纳福，笑口常开</p></div>
+                    <span class="tag">品牌设计</span>
+                </div>
+            </div>
+            <div class="work-item" onclick="openLightbox('imgs/design3.jpg')">
+                <img src="imgs/design3.jpg" alt="纳爱斯开学季">
+                <div class="work-info">
+                    <div><h3>纳爱斯 · 开学季</h3><p>奔赴新程，笑启新章</p></div>
+                    <span class="tag">品牌设计</span>
+                </div>
+            </div>
+            <div class="work-item" onclick="openLightbox('imgs/design4.jpg')">
+                <img src="imgs/design4.jpg" alt="纳爱斯妇女节">
+                <div class="work-info">
+                    <div><h3>纳爱斯 · 妇女节</h3><p>芳华有礼，笑靥如花</p></div>
+                    <span class="tag">品牌设计</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 修改点 2：底部 Footer 替换为你个人信息 -->
+    <footer>
+        <p>冯绮翎 | 电话：13827729527</p>
+        <p>Email: 3309468623@qq.com</p>
+    </footer>
+
+    <!-- 全屏弹窗 -->
+    <div id="lightbox" onclick="closeLightbox()">
+        <span class="close-btn">&times;</span>
+        <img id="lightbox-img" src="" alt="Zoomed Image">
+    </div>
+
+    <script>
+        /* --- 1. 自定义鼠标 --- */
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+        document.querySelectorAll('a, .work-item, .close-btn, .sc-btn, .sc-dot').forEach(item => {
+            item.addEventListener('mouseenter', () => { cursor.style.width = '50px'; cursor.style.height = '50px'; });
+            item.addEventListener('mouseleave', () => { cursor.style.width = '20px'; cursor.style.height = '20px'; });
+        });
+
+        /* --- 2. 弹窗逻辑 --- */
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+
+        function openLightbox(src) {
+            event.stopPropagation();
+            lightboxImg.src = src;
+            lightbox.classList.add('active');
+        }
+
+        function closeLightbox() {
+            lightbox.classList.remove('active');
+            setTimeout(() => { lightboxImg.src = ''; }, 400);
+        }
+
+        /* --- 3. 首屏 3D 卡牌轮播 --- */
+        const carouselData = [
+            'imgs/design2.jpg', 
+            'imgs/design3.jpg', 
+            'imgs/design4.jpg', 
+            'imgs/dataviz2.jpg',
+            'imgs/dataviz3.jpg',
+            'imgs/dataviz4.jpg',
+            'imgs/dataviz5.jpg',
+            'imgs/design1.png', 
+            'imgs/series1.png', 
+            'imgs/series2.png', 
+            'imgs/series3.png'
+        ];
+
+        const carouselContainer = document.getElementById('carousel');
+        let cards = [];
+        let currentIndex = 0;
+
+        function initCarousel() {
+            carouselData.forEach((src, index) => {
+                const div = document.createElement('div');
+                div.className = 'carousel-card';
+                div.innerHTML = `<img src="${src}" alt="card" onerror="this.style.display='none'">`; 
+                carouselContainer.appendChild(div);
+                cards.push(div);
+            });
+            updateCarousel();
+            
+            setInterval(() => {
+                currentIndex = (currentIndex + 1) % carouselData.length;
+                updateCarousel();
+            }, 2500);
+        }
+
+        function updateCarousel() {
+            cards.forEach((card, index) => {
+                let offset = index - currentIndex;
+                if (offset < -cards.length / 2) offset += cards.length;
+                if (offset > cards.length / 2) offset -= cards.length;
+
+                const absOffset = Math.abs(offset);
+                let translateX = offset * 90; 
+                let translateY = absOffset * 25; 
+                let rotate = offset * 10; 
+                let scale = 1 - absOffset * 0.15; 
+                let zIndex = 10 - absOffset; 
+                let opacity = 1 - absOffset * 0.15; 
+
+                if (absOffset > 3) { opacity = 0; zIndex = 0; }
+
+                card.style.transform = `translateX(${translateX}px) translateY(${translateY}px) rotate(${rotate}deg) scale(${scale})`;
+                card.style.zIndex = zIndex;
+                card.style.opacity = opacity;
+                
+                if (absOffset === 0) {
+                    card.style.filter = 'brightness(1)';
+                    card.style.boxShadow = '0 20px 50px rgba(0,0,0,0.6)';
+                } else {
+                    card.style.filter = 'brightness(0.6)'; 
+                    card.style.boxShadow = '0 10px 20px rgba(0,0,0,0.2)';
+                }
+            });
+        }
+        initCarousel();
+
+        /* --- 4. 顶部全屏展示区轮播逻辑 --- */
+        let showcaseIndex = 0;
+        const showcaseItems = document.querySelectorAll('.sc-item');
+        const showcaseDots = document.querySelectorAll('.sc-dot');
+        let showcaseTimer;
+
+        function showShowcase(n) {
+            if (showcaseItems.length === 0) return;
+            
+            showcaseItems.forEach(item => item.classList.remove('active'));
+            showcaseDots.forEach(dot => dot.classList.remove('active'));
+
+            showcaseIndex = (n + showcaseItems.length) % showcaseItems.length;
+            
+            showcaseItems[showcaseIndex].classList.add('active');
+            if(showcaseDots[showcaseIndex]) showcaseDots[showcaseIndex].classList.add('active');
+        }
+
+        function changeShowcase(n) {
+            showShowcase(showcaseIndex + n);
+            resetShowcaseTimer(); 
+        }
+
+        function goToShowcase(n) {
+            showShowcase(n);
+            resetShowcaseTimer();
+        }
+
+        function startShowcaseTimer() {
+            showcaseTimer = setInterval(() => {
+                changeShowcase(1);
+            }, 5000); 
+        }
+
+        function resetShowcaseTimer() {
+            clearInterval(showcaseTimer);
+            startShowcaseTimer();
+        }
+
+        startShowcaseTimer();
+        const showcaseContainer = document.querySelector('.showcase-carousel');
+        if(showcaseContainer) {
+            showcaseContainer.addEventListener('mouseenter', () => clearInterval(showcaseTimer));
+            showcaseContainer.addEventListener('mouseleave', startShowcaseTimer);
+        }
+    </script>
+</body>
+</html>
